@@ -5,7 +5,15 @@ export const routes: Routes = [
   {
     path: '',
     canActivate: [authGuard],
-    loadComponent: () => import('./app').then(m => m.App),
+    loadComponent: () =>
+      import('./home.component').then((m) => m.HomeComponent),
+  },
+  {
+    path: 'json',
+    loadComponent: () =>
+      import('./json-viewer/json-viewer.component').then(
+        (m) => m.JsonViewerComponent,
+      ),
   },
   { path: '**', redirectTo: '' },
 ];

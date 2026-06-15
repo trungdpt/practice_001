@@ -33,7 +33,10 @@ export class AuthService {
         await this.router.navigate(['/']);
         return;
       }
-      const user = await this.userManager.getUser();
+      const user = await Promise.race([
+        this.userManager.getUser(),
+        new Promise<null>((resolve) => setTimeout(() => resolve(null), 3000)),
+      ]);
       if (user && !user.expired) {
         this.user.set(user);
         this.isAuthenticated.set(true);
