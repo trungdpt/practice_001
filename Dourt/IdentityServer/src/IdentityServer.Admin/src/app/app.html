@@ -1,0 +1,22 @@
+<nav>
+  <div class="nav-brand">
+    <a routerLink="/">Dourt Admin</a>
+  </div>
+  @if (isAuthenticated()) {
+    <div class="nav-links">
+      <a routerLink="/dashboard" routerLinkActive="active">Dashboard</a>
+      <a routerLink="/users" routerLinkActive="active">Users</a>
+      <a routerLink="/roles" routerLinkActive="active">Roles</a>
+      <a routerLink="/audit-logs" routerLinkActive="active">Audit Logs</a>
+    </div>
+    <div class="nav-user">
+      <span>{{ user()?.profile?.name || user()?.profile?.email }}</span>
+      <button (click)="logout()">Logout</button>
+    </div>
+  } @else {
+    <button (click)="login()">Login</button>
+  }
+</nav>
+<main>
+  <router-outlet />
+</main>
