@@ -1,5 +1,13 @@
 <div class="container">
   <header>
+    <div class="auth-bar">
+      @if (auth.isAuthenticated()) {
+        <span class="user-email">{{ auth.user()?.profile?.email }}</span>
+        <button class="logout-btn" (click)="auth.logout()">Logout</button>
+      } @else {
+        <button class="login-btn" (click)="auth.login()">Login</button>
+      }
+    </div>
     <h1>OpenMe</h1>
     <p>Convert images to PDF</p>
   </header>

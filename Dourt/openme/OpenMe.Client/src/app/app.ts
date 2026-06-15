@@ -1,5 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { ApiService } from './api.service';
+import { AuthService } from './auth.service';
 
 interface ImageItem {
   file: File;
@@ -14,6 +15,7 @@ interface ImageItem {
 })
 export class App {
   private readonly api = inject(ApiService);
+  readonly auth = inject(AuthService);
 
   readonly images = signal<ImageItem[]>([]);
   readonly loading = signal(false);
