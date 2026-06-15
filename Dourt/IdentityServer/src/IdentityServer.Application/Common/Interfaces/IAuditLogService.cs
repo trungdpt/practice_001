@@ -6,7 +6,7 @@ public interface IAuditLogService
         string userId,
         string action,
         string entityType,
-        string entityId,
+        string? entityId,
         string? oldValues,
         string? newValues,
         string? ipAddress,
