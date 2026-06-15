@@ -72,7 +72,7 @@ public class OpenIddictSeed
                 Permissions =
                 {
                     OpenIddictConstants.Permissions.Endpoints.Authorization,
-                    OpenIddictConstants.Permissions.Endpoints.Logout,
+                    OpenIddictConstants.Permissions.Endpoints.EndSession,
                     OpenIddictConstants.Permissions.Endpoints.Token,
                     OpenIddictConstants.Permissions.GrantTypes.AuthorizationCode,
                     OpenIddictConstants.Permissions.GrantTypes.RefreshToken,
@@ -83,7 +83,6 @@ public class OpenIddictSeed
                     OpenIddictConstants.Permissions.Prefixes.Scope + "roles",
                     OpenIddictConstants.Permissions.Prefixes.Scope + "offline_access",
                     OpenIddictConstants.Permissions.Prefixes.Scope + "admin-api",
-                    OpenIddictConstants.Permissions.Requirements.Pkce,
                 },
                 RedirectUris =
                 {
@@ -92,6 +91,10 @@ public class OpenIddictSeed
                 PostLogoutRedirectUris =
                 {
                     new Uri("http://localhost:4200"),
+                },
+                Requirements =
+                {
+                    OpenIddictConstants.Requirements.Features.ProofKeyForCodeExchange,
                 },
             });
         }
