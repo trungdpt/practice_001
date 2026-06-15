@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="OpenMe.Api/OpenMe.Api.csproj" />
+  <Project Path="OpenMe.Client/OpenMe.Client.csproj" />
+</Solution>

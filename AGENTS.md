@@ -1,83 +1,104 @@
-# AGENTS.md — Practical.CleanArchitecture
+# AGENTS.md
 
-## Repository structure
+Root is a multi-project workspace. Each subdirectory is an independent project with its own solution and toolchain. Do not assume shared config.
 
-This is a reference/demo app demonstrating multiple .NET architecture patterns. The repo root is `Practical.CleanArchitecture/`.
+## Projects at a glance
+
+| Dir | Kind | Language | Note |
+|---|---|---|---|
+| `CleanArchitecture/` | Jason Taylor's `ca-sln` template | .NET 10 + Angular/React | Install: `dotnet new ca-sln` |
+| `Dourt/` | In-progress apps (MyApp, OpenMe) | .NET 10 + Angular 22 | OpenMe uses PdfSharpCore + ImageSharp |
+| `Practical.CleanArchitecture/` | Multi-architecture reference/demo | .NET 10 + multiple UIs | **Main project** — see section below |
+| `WebApp/` | Scaffold app | .NET 10 + Angular 22 | Early stage, itext7 PDF |
+| `awesome-claude-skills/` | Superpowers skill library | Plugin defs | Read-only; don't modify |
+| `PDFGenerator/` | Empty | — | Placeholder, skip |
+| `src/` | Empty | — | Vestigial, skip |
+
+## Practical.CleanArchitecture
+
+Detailed reference/demo app at `Practical.CleanArchitecture/`. Architecture variants live under `src/`:
 
 ```
 src/
 ├── Monolith/                          # Classic clean architecture (layered)
 ├── ModularMonolith/                   # Vertical-slice modular monolith
 ├── Microservices/                     # Distributed microservices
-├── IdentityServers/{Duende,OpenIddict}/  # Auth server variants
+├── IdentityServers/{Duende,OpenIddict}/
 ├── UIs/{angular,reactjs,vuejs,nextjs,bff}/
-├── EndToEndApiTests/                  # API-level integration tests
+├── EndToEndApiTests/
 └── EndToEndUiTests/{Selenium,Playwright}/
 ```
 
-## .NET — key commands
-
-Each variant (`Monolith/`, `ModularMonolith/`, `Microservices/`, `IdentityServers/*/`) is a standalone unit with its own `.slnx` file, `global.json` (SDK >=10.0.100, `net10.0`), and `Directory.Build.props`.
+### Commands (run inside a variant dir)
 
 ```sh
-# Build + test a variant
 dotnet build --configuration Release
 dotnet test
-
-# Run focused tests
 dotnet test --filter "FullyQualifiedName~MigrationTests"
 dotnet test ClassifiedAds.ArchTests/ClassifiedAds.ArchTests.csproj
-
-# Add migration
 dotnet ef migrations add Init --context AdsDbContext -o Migrations/AdsDb
-
-# Publish (see CI workflows for all publish targets)
 dotnet publish ClassifiedAds.WebAPI/*.csproj --configuration Release
 ```
 
-## .NET — quirks
+### Variant structure
 
-- Uses the new `.slnx` solution format (not `.sln`). One per variant — no top-level solution file.
-- EF Core Migrations are **gitignored** (`.gitignore` lists all Migrations/ paths). You must regenerate them.
-- `NuGetAudit` is **off** in `Monolith/` (`Directory.Build.props`), **on** in `ModularMonolith/` and `Microservices/`.
-- StyleCop.Analyzers + extensive `.editorconfig` with suppressed SA rules (1600, 1200, 1101, 1309, 1402, etc.). Instance fields use `_` prefix. File-scoped namespaces required (warning severity).
+Each variant (`Monolith/`, `ModularMonolith/`, `Microservices/`, `IdentityServers/*/`) is standalone: its own `.slnx`, `global.json` (SDK >=10.0.100, `net10.0`), and `Directory.Build.props`.
+
+### .NET quirks
+
+- `.slnx` format (not `.sln`). No top-level solution.
+- EF Core Migrations are **gitignored** — must regenerate.
+- `NuGetAudit` **off** in `Monolith/`, **on** in `ModularMonolith/` and `Microservices/`.
+- StyleCop.Analyzers + strict `.editorconfig`. Instance fields use `_` prefix. File-scoped namespaces required (warning).
 - Entity base: `ClassifiedAds.Domain/Entities/Entity<>`.
 - Default creds: `phong@gmail.com` / `v*7Un8b4rcN@<-RN`.
 
-## Test quirks
+### Test quirks
 
 | Project | Framework | Notes |
 |---|---|---|
-| `ArchTests` | NetArchTest.Rules + xUnit | Enforces layering (Domain → Application → Infrastructure/Persistence) |
-| `ContractTests` | ApprovalTests + xUnit | Snapshot-based; `.approved.txt` files checked in |
-| `Migrator.Tests` | Verify (xUnit) | Snapshot-based; `.verified.txt` files checked in |
-| `UnitTests` | xUnit + Moq | Covers Application & Domain |
-| `IntegrationTests` (ModularMonolith) | xUnit | Require SQL Server + Identity Server running |
-| `EndToEndApiTests` | xUnit + gRPC + Polly | Require full stack running |
+| `ArchTests` | NetArchTest.Rules + xUnit | Layering enforcement |
+| `ContractTests` | ApprovalTests + xUnit | Snapshot; `.approved.txt` checked in |
+| `Migrator.Tests` | Verify (xUnit) | Snapshot; `.verified.txt` checked in |
+| `UnitTests` | xUnit + Moq | Application & Domain |
+| `IntegrationTests` (ModularMonolith) | xUnit | Needs SQL Server + Identity Server |
+| `EndToEndApiTests` | xUnit + gRPC + Polly | Needs full stack |
 
-**Contract/Migration snapshots must be accepted when output changes intentionally.**
+Accept snapshot changes intentionally — update `.approved.txt` / `.verified.txt` as needed.
 
-## UI frontends
+### UI frontends
 
-| UI | Dir | Dev | Build | Test | Lint | Notes |
-|---|---|---|---|---|---|---|
-| Angular | `src/UIs/angular/` | `ng serve` | `ng build` | `npm test` (jest) | `ng lint` | `npm install` first |
-| React | `src/UIs/reactjs/` | `npm run dev` | `npm run build` | (none) | `npm run lint` | Vite; strict build: `npm run strictbuild` |
-| Vue | `src/UIs/vuejs/` | `npm run dev` | `npm run build` | (none) | `npm run lint` | Vite; typecheck: `npm run type-check` |
+| UI | Dir | Dev | Build | Test | Lint |
+|---|---|---|---|---|---|
+| Angular | `src/UIs/angular/` | `ng serve` | `ng build` | `npm test` (jest) | `ng lint` |
+| React | `src/UIs/reactjs/` | `npm run dev` | `npm run build` | — | `npm run lint` |
+| Vue | `src/UIs/vuejs/` | `npm run dev` | `npm run build` | — | `npm run lint` |
 
-- All use `oidc-client-ts` for OIDC auth against the Identity Server.
+- All use `oidc-client-ts` for OIDC.
 - Do **not** use `--force` or `--legacy-peer-deps` with `npm install`.
+- React: strict build via `npm run strictbuild`. Vue: typecheck via `npm run type-check`.
 
-## Docker / infra
+### Docker / infra
 
-- `docker compose build && docker compose up` per variant (Monolith/ModularMonolith/Microservices).
-- `tools/` has standalone docker-compose files for dev infrastructure: SQL Server, PostgreSQL, MySQL, RabbitMQ, Kafka, MailHog, Elasticsearch, OpenTelemetry, Debezium, Jenkins, Grafana Alloy.
-- Default SQL Server: `Server=127.0.0.1;Database=ClassifiedAds;User Id=sa;Password=sqladmin123!@#;Encrypt=False`.
+```sh
+docker compose build && docker compose up
+```
 
-## Key CI workflows (`.github/workflows/`)
+`tools/` has standalone docker-compose files for: SQL Server, PostgreSQL, MySQL, RabbitMQ, Kafka, MailHog, Elasticsearch, OpenTelemetry, Debezium, Jenkins, Grafana Alloy.
 
-Path-triggered per variant — look at the matching workflow to see exact publish/artifact paths.
+Default SQL Server: `Server=127.0.0.1;Database=ClassifiedAds;User Id=sa;Password=sqladmin123!@#;Encrypt=False`.
 
-## Existing conventions from `.github/copilot-instructions.md`
+### CI
 
-Do not use `--force` or `--legacy-peer-deps` when running `npm install`.
+Path-triggered per variant in `.github/workflows/`. Check the matching workflow for publish/artifact paths.
+
+## Other projects
+
+- **CleanArchitecture/**: Jason Taylor's template. Tests use NUnit (not xUnit). Functional tests use Aspire + Respawn. Acceptance tests use Reqnroll + Playwright.
+- **Dourt/MyApp/**: .NET 10 API + .NET 8 Blazor component library.
+- **Dourt/openme/**: .NET 10 API (PdfSharpCore, ImageSharp) + Angular 22 client. Run with `ng serve` from the client dir.
+- **WebApp/**: .NET 10 API (itext7 PDF) + Angular 22. Run API from `src/Backend/`, UI from `src/UIs/angular/WebApp.FE/`.
+
+## OpenCode config
+
+`opencode.json` loads the `superpowers` plugin. Skills live in `awesome-claude-skills/`. No other OpenCode-specific config.
