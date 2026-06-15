@@ -22,30 +22,77 @@ public class OpenIddictSeed
         }
 
         var angularClientId = "dourt-admin";
-        if (await appManager.FindByClientIdAsync(angularClientId) == null)
+        var existing = await appManager.FindByClientIdAsync(angularClientId);
+        if (existing != null)
+            await appManager.DeleteAsync(existing);
+
+        await appManager.CreateAsync(new OpenIddictApplicationDescriptor
+        {
+            ClientId = angularClientId,
+            DisplayName = "Dourt Admin SPA",
+            RedirectUris =
+            {
+                new Uri("http://localhost:4200/callback"),
+                new Uri("http://localhost:4201/callback"),
+            },
+            PostLogoutRedirectUris =
+            {
+                new Uri("http://localhost:4200"),
+                new Uri("http://localhost:4201"),
+            },
+            ClientType = OpenIddictConstants.ClientTypes.Public,
+            Permissions =
+            {
+                OpenIddictConstants.Permissions.Endpoints.Token,
+                OpenIddictConstants.Permissions.Endpoints.Authorization,
+                OpenIddictConstants.Permissions.Endpoints.EndSession,
+                OpenIddictConstants.Permissions.GrantTypes.AuthorizationCode,
+                OpenIddictConstants.Permissions.GrantTypes.Password,
+                OpenIddictConstants.Permissions.GrantTypes.RefreshToken,
+                OpenIddictConstants.Permissions.ResponseTypes.Code,
+                OpenIddictConstants.Permissions.Scopes.Email,
+                OpenIddictConstants.Permissions.Scopes.Profile,
+                OpenIddictConstants.Permissions.Scopes.Roles,
+                OpenIddictConstants.Permissions.Prefixes.Scope + "admin-api"
+            },
+            Requirements =
+            {
+                OpenIddictConstants.Requirements.Features.ProofKeyForCodeExchange
+            }
+        });
+        logger.LogInformation("Created client: {ClientId}", angularClientId);
+
+        if (await appManager.FindByClientIdAsync("openme-client") is null)
         {
             await appManager.CreateAsync(new OpenIddictApplicationDescriptor
             {
-                ClientId = angularClientId,
-                DisplayName = "Dourt Admin SPA",
-                RedirectUris = { new Uri("http://localhost:4200/callback") },
-                PostLogoutRedirectUris = { new Uri("http://localhost:4200") },
-                ClientType = OpenIddictConstants.ClientTypes.Public,
+                ClientId = "openme-client",
+                DisplayName = "OpenMe Client",
                 Permissions =
                 {
-                    OpenIddictConstants.Permissions.Endpoints.Token,
                     OpenIddictConstants.Permissions.Endpoints.Authorization,
-                    OpenIddictConstants.Permissions.Endpoints.EndSession,
+                    OpenIddictConstants.Permissions.Endpoints.Logout,
+                    OpenIddictConstants.Permissions.Endpoints.Token,
                     OpenIddictConstants.Permissions.GrantTypes.AuthorizationCode,
-                    OpenIddictConstants.Permissions.GrantTypes.Password,
                     OpenIddictConstants.Permissions.GrantTypes.RefreshToken,
-                    OpenIddictConstants.Permissions.Scopes.Email,
-                    OpenIddictConstants.Permissions.Scopes.Profile,
-                    OpenIddictConstants.Permissions.Scopes.Roles,
-                    OpenIddictConstants.Permissions.Prefixes.Scope + "admin-api"
-                }
+                    OpenIddictConstants.Permissions.ResponseTypes.Code,
+                    OpenIddictConstants.Permissions.Prefixes.Scope + "openid",
+                    OpenIddictConstants.Permissions.Prefixes.Scope + "profile",
+                    OpenIddictConstants.Permissions.Prefixes.Scope + "email",
+                    OpenIddictConstants.Permissions.Prefixes.Scope + "roles",
+                    OpenIddictConstants.Permissions.Prefixes.Scope + "offline_access",
+                    OpenIddictConstants.Permissions.Prefixes.Scope + "admin-api",
+                    OpenIddictConstants.Permissions.Requirements.Pkce,
+                },
+                RedirectUris =
+                {
+                    new Uri("http://localhost:4200"),
+                },
+                PostLogoutRedirectUris =
+                {
+                    new Uri("http://localhost:4200"),
+                },
             });
-            logger.LogInformation("Created client: {ClientId}", angularClientId);
         }
     }
 }
