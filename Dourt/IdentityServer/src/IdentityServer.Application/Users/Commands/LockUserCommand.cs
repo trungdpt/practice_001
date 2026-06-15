@@ -32,6 +32,8 @@ public class LockUserCommandHandler : IRequestHandler<LockUserCommand>
         var user = await _userManager.FindByIdAsync(request.Id)
             ?? throw new KeyNotFoundException($"User {request.Id} not found");
 
+        request.OldValues = System.Text.Json.JsonSerializer.Serialize(new { user.LockoutEnd });
+
         if (request.Lock)
         {
             await _userManager.SetLockoutEndDateAsync(user, DateTimeOffset.UtcNow.AddYears(100));

@@ -31,6 +31,8 @@ public class DeleteUserCommandHandler : IRequestHandler<DeleteUserCommand>
         var user = await _userManager.FindByIdAsync(request.Id)
             ?? throw new KeyNotFoundException($"User {request.Id} not found");
 
+        request.OldValues = System.Text.Json.JsonSerializer.Serialize(new { user.Email, user.FullName, user.IsActive });
+
         user.IsActive = false;
         var result = await _userManager.UpdateAsync(user);
         if (!result.Succeeded)

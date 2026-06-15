@@ -40,7 +40,9 @@ public class GetUsersQueryHandler : IRequestHandler<GetUsersQuery, PagedResult<U
             .Take(request.PageSize)
             .ToListAsync(cancellationToken);
 
-        var items = users.Select(u => new UserDto
+        var roleTasks = users.Select(u => _userManager.GetRolesAsync(u));
+        var rolesResults = await Task.WhenAll(roleTasks);
+        var items = users.Select((u, i) => new UserDto
         {
             Id = u.Id,
             UserName = u.UserName,
@@ -51,7 +53,7 @@ public class GetUsersQueryHandler : IRequestHandler<GetUsersQuery, PagedResult<U
             LockoutEnd = u.LockoutEnd,
             CreatedAt = u.CreatedAt,
             LastLoginAt = u.LastLoginAt,
-            Roles = _userManager.GetRolesAsync(u).Result.ToList()
+            Roles = rolesResults[i].ToList()
         }).ToList();
 
         return new PagedResult<UserDto>

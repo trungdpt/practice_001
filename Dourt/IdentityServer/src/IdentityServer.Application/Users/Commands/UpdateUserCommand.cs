@@ -18,7 +18,7 @@ public class UpdateUserCommand : IRequest, IAuditable
     public string EntityType => "User";
     public string? EntityId => Id;
     public string? OldValues { get; set; }
-    public string? NewValues => System.Text.Json.JsonSerializer.Serialize(this);
+    public string? NewValues => System.Text.Json.JsonSerializer.Serialize(new { Email, FullName, AvatarUrl, IsActive, Roles });
     string? IAuditable.IpAddress => IpAddress;
 }
 
@@ -35,6 +35,15 @@ public class UpdateUserCommandHandler : IRequestHandler<UpdateUserCommand>
     {
         var user = await _userManager.FindByIdAsync(request.Id)
             ?? throw new KeyNotFoundException($"User {request.Id} not found");
+
+        request.OldValues = System.Text.Json.JsonSerializer.Serialize(new
+        {
+            user.Email,
+            user.FullName,
+            user.AvatarUrl,
+            user.IsActive,
+            CurrentRoles = await _userManager.GetRolesAsync(user)
+        });
 
         if (request.Email != null) user.Email = request.Email;
         if (request.FullName != null) user.FullName = request.FullName;
