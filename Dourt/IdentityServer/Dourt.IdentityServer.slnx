@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="src\IdentityServer.Domain\IdentityServer.Domain.csproj" />
+  <Project Path="src\IdentityServer.Application\IdentityServer.Application.csproj" />
+  <Project Path="src\IdentityServer.Infrastructure\IdentityServer.Infrastructure.csproj" />
+  <Project Path="src\IdentityServer.Web\IdentityServer.Web.csproj" />
+</Solution>
