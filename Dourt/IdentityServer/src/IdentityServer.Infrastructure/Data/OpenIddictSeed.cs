@@ -68,6 +68,7 @@ public class OpenIddictSeed
             {
                 ClientId = "openme-client",
                 DisplayName = "OpenMe Client",
+                ClientType = OpenIddictConstants.ClientTypes.Public,
                 Permissions =
                 {
                     OpenIddictConstants.Permissions.Endpoints.Authorization,
